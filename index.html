@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>L'Esperto dei Verbi — Italian Verb Practice</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- ── Header / Nav ──────────────────────────────────────────────────────── -->
+  <header class="app-header">
+    <div class="app-logo">L'<span>Esperto</span> dei Verbi</div>
+    <nav class="main-nav" aria-label="Main navigation">
+      <button class="nav-btn" data-view="dashboard">Home</button>
+      <button class="nav-btn" data-view="browse">Browse</button>
+      <button class="nav-btn" data-view="quiz">Practice</button>
+      <button class="nav-btn" data-view="progress">Progress</button>
+    </nav>
+  </header>
+
+  <main>
+
+    <!-- ════════════════════════════════════════════════════════════
+         DASHBOARD VIEW
+    ════════════════════════════════════════════════════════════ -->
+    <div id="view-dashboard" class="view">
+      <div class="dash-grid">
+
+        <!-- Left hero column -->
+        <div class="dash-hero">
+
+          <!-- Streak card -->
+          <div class="streak-card">
+            <h3>Practice Streak</h3>
+            <div class="streak-number" id="dash-streak-count">0</div>
+            <div class="streak-day-label" id="dash-streak-label">day streak</div>
+          </div>
+
+          <!-- Mastery ring -->
+          <div class="card mastery-card">
+            <h3>Overall Mastery</h3>
+            <div class="ring-wrap">
+              <svg id="dash-ring" width="100" height="100" viewBox="0 0 80 80">
+                <circle class="ring-bg"       cx="40" cy="40" r="36"/>
+                <circle class="ring-progress" cx="40" cy="40" r="36" stroke-dasharray="226" stroke-dashoffset="226"/>
+              </svg>
+              <div class="ring-label" id="dash-mastery-pct">0%</div>
+            </div>
+            <p id="dash-attempts" class="muted">0 questions answered</p>
+          </div>
+
+          <!-- Quick start -->
+          <button class="quick-start-btn" id="dash-quick-start">
+            Start Practicing
+          </button>
+
+        </div><!-- /dash-hero -->
+
+        <!-- Top right: suggestions -->
+        <div class="card">
+          <h3>Practice Suggestions</h3>
+          <div id="dash-weak-verbs"></div>
+        </div>
+
+        <!-- Bottom right: mastery bars -->
+        <div class="card">
+          <h3>Recent Mastery</h3>
+          <div id="dash-bars"></div>
+        </div>
+
+      </div><!-- /dash-grid -->
+    </div><!-- /view-dashboard -->
+
+
+    <!-- ════════════════════════════════════════════════════════════
+         BROWSE VIEW
+    ════════════════════════════════════════════════════════════ -->
+    <div id="view-browse" class="view">
+      <div class="browse-layout">
+
+        <!-- Verb list sidebar -->
+        <div class="browse-sidebar">
+          <div class="sidebar-title">All Verbs</div>
+          <div id="browse-verb-list" role="list"></div>
+        </div>
+
+        <!-- Conjugation table -->
+        <div class="browse-table-card" id="browse-table-container">
+          <p class="muted center" style="padding:2rem;">Select a verb to view its conjugation table.</p>
+        </div>
+
+      </div>
+    </div><!-- /view-browse -->
+
+
+    <!-- ════════════════════════════════════════════════════════════
+         QUIZ VIEW
+    ════════════════════════════════════════════════════════════ -->
+    <div id="view-quiz" class="view">
+      <div class="quiz-layout">
+
+        <!-- Setup panel -->
+        <div id="quiz-setup">
+          <div class="card quiz-setup-card">
+            <h2>Practice Settings</h2>
+
+            <h3>Tense</h3>
+            <div class="filter-row">
+              <button class="tense-filter-btn active" data-tense="all">All Tenses</button>
+              <button class="tense-filter-btn" data-tense="presente">Presente</button>
+              <button class="tense-filter-btn" data-tense="passato_prossimo">Passato Prossimo</button>
+              <button class="tense-filter-btn" data-tense="imperfetto">Imperfetto</button>
+              <button class="tense-filter-btn" data-tense="futuro">Futuro</button>
+              <button class="tense-filter-btn" data-tense="condizionale">Condizionale</button>
+            </div>
+
+            <h3>Verb Type</h3>
+            <div class="filter-row">
+              <button class="type-filter-btn active" data-type="all">All Verbs</button>
+              <button class="type-filter-btn" data-type="irregular">Irregular Only</button>
+              <button class="type-filter-btn" data-type="regular">Regular Only</button>
+            </div>
+
+            <button class="quiz-start-big" id="quiz-start-btn">Start Practice Session (10 questions)</button>
+          </div>
+
+          <!-- Tense quick-reference -->
+          <div class="card">
+            <h3>Tense Guide</h3>
+            <table style="width:100%;border-collapse:collapse;font-size:0.87rem;">
+              <thead>
+                <tr style="border-bottom:2px solid var(--border);">
+                  <th style="padding:0.5rem 0.75rem;text-align:left;color:var(--text-muted);">Tense</th>
+                  <th style="padding:0.5rem 0.75rem;text-align:left;color:var(--text-muted);">Use</th>
+                  <th style="padding:0.5rem 0.75rem;text-align:left;color:var(--text-muted);">English Equivalent</th>
+                </tr>
+              </thead>
+              <tbody id="tense-guide-body"></tbody>
+            </table>
+          </div>
+        </div><!-- /quiz-setup -->
+
+        <!-- Question area -->
+        <div id="quiz-question-area" class="hidden">
+
+          <!-- Progress -->
+          <div class="quiz-meta">
+            <div class="quiz-progress-track">
+              <div id="quiz-progress-bar" style="width:0%"></div>
+            </div>
+            <div class="quiz-meta-text" id="quiz-progress-text">0/10</div>
+            <div class="quiz-meta-text" id="quiz-score-text">0 correct</div>
+          </div>
+
+          <!-- Question card -->
+          <div class="card question-card">
+
+            <div id="quiz-tense-badge" class="quiz-tense-badge">Tense</div>
+
+            <div class="quiz-verb-main" id="quiz-verb-display">—</div>
+            <div class="quiz-verb-trans" id="quiz-verb-translation"></div>
+
+            <p class="subject-prompt">
+              Conjugate for: <span class="subject-highlight" id="quiz-subject-display">—</span>
+            </p>
+
+            <p class="input-hint" id="quiz-input-hint">Type the conjugated form</p>
+
+            <p class="hint-display hidden" id="quiz-hint-display"></p>
+
+            <div class="answer-area">
+              <input
+                type="text"
+                id="quiz-answer-input"
+                class="quiz-answer-input"
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="off"
+                spellcheck="false"
+                placeholder="Type your answer…"
+                aria-label="Your answer"
+              >
+            </div>
+
+            <div class="quiz-actions">
+              <button class="btn btn-primary" id="quiz-submit-btn">Submit</button>
+              <button class="btn btn-secondary" id="quiz-hint-btn">Hint</button>
+              <button class="btn btn-outline hidden" id="quiz-next-btn">Next Question →</button>
+            </div>
+
+            <div id="quiz-feedback" class="quiz-feedback hidden" aria-live="polite"></div>
+
+          </div><!-- /question-card -->
+        </div><!-- /quiz-question-area -->
+
+        <!-- Session summary -->
+        <div id="quiz-summary" class="card quiz-summary hidden">
+          <h2>Session Complete!</h2>
+          <div class="summary-score-display">
+            <div class="summary-fraction" id="summary-score">—</div>
+            <div class="summary-pct-label" id="summary-pct">—</div>
+          </div>
+          <p class="summary-message" id="summary-message"></p>
+          <p class="summary-streak-row">
+            Current streak: <strong id="summary-streak">0</strong> days
+          </p>
+          <div style="display:flex;gap:0.75rem;justify-content:center;flex-wrap:wrap;">
+            <button class="btn btn-primary" id="quiz-restart-btn">Practice Again</button>
+            <button class="btn btn-secondary" onclick="App.init && document.querySelector('[data-view=progress]').click()">View Progress</button>
+          </div>
+        </div>
+
+      </div><!-- /quiz-layout -->
+    </div><!-- /view-quiz -->
+
+
+    <!-- ════════════════════════════════════════════════════════════
+         PROGRESS VIEW
+    ════════════════════════════════════════════════════════════ -->
+    <div id="view-progress" class="view">
+
+      <!-- Stats grid -->
+      <div class="progress-grid" style="margin-bottom:1.25rem;">
+        <div class="stat-card">
+          <div class="stat-number" id="prog-streak">0</div>
+          <div class="stat-label">Day Streak</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="prog-overall">0%</div>
+          <div class="stat-label">Overall Accuracy</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="prog-attempts">0</div>
+          <div class="stat-label">Total Questions</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="prog-correct">0</div>
+          <div class="stat-label">Correct Answers</div>
+        </div>
+      </div>
+
+      <!-- Error breakdown -->
+      <div class="card error-section">
+        <h3>Error Analysis</h3>
+        <p class="muted" style="margin-bottom:1rem;">Where mistakes are happening in Passato Prossimo:</p>
+
+        <div class="error-bar-row">
+          <div class="error-bar-label">Auxiliary</div>
+          <div class="error-bar-track">
+            <div class="error-bar-fill err-fill-auxiliary" id="err-bar-auxiliary" style="width:0%"></div>
+          </div>
+          <div class="error-bar-info" id="err-pct-auxiliary">0 errors</div>
+        </div>
+
+        <div class="error-bar-row">
+          <div class="error-bar-label">Stem</div>
+          <div class="error-bar-track">
+            <div class="error-bar-fill err-fill-stem" id="err-bar-stem" style="width:0%"></div>
+          </div>
+          <div class="error-bar-info" id="err-pct-stem">0 errors</div>
+        </div>
+
+        <div class="error-bar-row">
+          <div class="error-bar-label">Agreement</div>
+          <div class="error-bar-track">
+            <div class="error-bar-fill err-fill-agreement" id="err-bar-agreement" style="width:0%"></div>
+          </div>
+          <div class="error-bar-info" id="err-pct-agreement">0 errors</div>
+        </div>
+      </div>
+
+      <!-- Per-verb mastery -->
+      <div class="card" style="margin-bottom:1.25rem;">
+        <h3>Mastery by Verb</h3>
+        <p class="muted" style="margin-bottom:1rem;">Sorted weakest first. Requires at least 1 attempt to appear.</p>
+        <div id="prog-mastery-list"></div>
+      </div>
+
+      <!-- Reset -->
+      <div style="text-align:right;">
+        <button class="btn btn-danger" id="prog-reset-btn">Reset All Progress</button>
+      </div>
+
+    </div><!-- /view-progress -->
+
+  </main>
+
+  <!-- ── Scripts (order matters) ───────────────────────────────────────────── -->
+  <script src="js/data.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/progress.js"></script>
+  <script src="js/quiz.js"></script>
+  <script>
+    // Populate tense guide table inline (no extra file needed)
+    document.addEventListener('DOMContentLoaded', () => {
+      const tbody = document.getElementById('tense-guide-body');
+      if (tbody) {
+        tbody.innerHTML = TENSES.map(t => `
+          <tr style="border-bottom:1px solid var(--border);">
+            <td style="padding:0.5rem 0.75rem;">
+              <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${t.color};margin-right:0.4em;vertical-align:middle;"></span>
+              <strong>${t.name}</strong>
+            </td>
+            <td style="padding:0.5rem 0.75rem;color:#555;">${t.desc}</td>
+            <td style="padding:0.5rem 0.75rem;color:var(--text-muted);font-style:italic;">${t.example}</td>
+          </tr>`).join('');
+      }
+    });
+  </script>
+  <script src="js/app.js"></script>
+
+</body>
+</html>
